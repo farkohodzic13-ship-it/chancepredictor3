@@ -1,0 +1,32 @@
+import streamlit as st
+
+def calc_prob(colors, remaining):
+    total = 52
+    seen = total - remaining
+    k = len(colors)
+    b = colors.count("B")
+    
+    # Bayesian procjena
+    p_hat = (1 + b) / (2 + k)
+    black_seen_est = min(26, p_hat * seen)
+    black_left = max(0, 26 - round(black_seen_est))
+    
+    P_black = black_left / remaining if remaining > 0 else 0
+    P_red = 1 - P_black if remaining > 0 else 0
+    
+    return P_black, P_red
+
+st.title("Gamble Predictor 🎲🃏")
+
+st.write("Unesi zadnje viđene boje i broj karata do zatvaranja špila:")
+
+colors_input = st.text_input("Boje (unesi B za crnu, R za crvenu, odvojeno razmakom)", "B B R B")
+remaining = st.number_input("Koliko karata ostaje do kraja špila?", min_value=1, max_value=52, value=9)
+
+if st.button("Izračunaj"):
+    colors = colors_input.strip().upper().split()
+    p_black, p_red = calc_prob(colors, remaining)
+
+    st.subheader("Rezultat:")
+    st.write(f"🎯 Šansa za CRNU: **{p_black*100:.2f}%**")
+    st.write(f"❤️ Šansa za CRVENU: **{p_red*100:.2f}%**")
